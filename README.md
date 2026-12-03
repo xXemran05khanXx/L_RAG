@@ -27,6 +27,9 @@ This application loads company policy documents, splits them into smaller chunks
 | FAISS | Vector database |
 | python-dotenv | Environment variables |
 
+See [the RAG architecture guide](docs/RAG_ARCHITECTURE.md) for details on
+chunking, retrieval, and answer generation.
+
 ## Run the web app
 
 Install the dependencies and provide a Google AI API key:
@@ -44,13 +47,13 @@ GOOGLE_API_KEY=your-google-ai-api-key
 Start the app from the repository root:
 
 ```bash
-python -m app.web
+python main.py
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The knowledge base is
 prepared the first time you send a question. Set `PORT` to use a different
-local port. The existing terminal workflow remains available with
-`python -m app.main`. Questions and retrieved policy passages are sent to
+local port. The existing one-shot terminal workflow remains available with
+`python main.py --cli`. Questions and retrieved policy passages are sent to
 Google Gemini to generate answers.
 
 
@@ -59,9 +62,9 @@ Google Gemini to generate answers.
 ```text
 L_RAG/
 │
+├── main.py
 ├── app/
 │   ├── __init__.py
-│   ├── main.py
 │   ├── web.py
 │   ├── static/
 │   │   ├── index.html

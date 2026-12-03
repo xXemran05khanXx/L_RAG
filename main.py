@@ -1,16 +1,18 @@
 
-from dotenv import load_dotenv
-load_dotenv()
-
-from app.logger import logger
-from app.document_loader import load_and_split_docs
-from app.vector_store import create_vector_store
-from app.retriever import retriver_documents
-from app.rag_chain import generate_answer
-from app.llms import get_llms
-from app.performance_tracker import PerformanceTracker
+import argparse
 
 def main():
+    from dotenv import load_dotenv
+
+    load_dotenv()
+
+    from app.logger import logger
+    from app.document_loader import load_and_split_docs
+    from app.vector_store import create_vector_store
+    from app.retriever import retriver_documents
+    from app.rag_chain import generate_answer
+    from app.llms import get_llms
+    from app.performance_tracker import PerformanceTracker
 
     tracker = PerformanceTracker()
 
@@ -86,4 +88,17 @@ def main():
         raise
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Run the company policy RAG app.")
+    parser.add_argument(
+        "--cli",
+        action="store_true",
+        help="Run the original one-shot terminal workflow instead of the web UI.",
+    )
+    arguments = parser.parse_args()
+
+    if arguments.cli:
+        main()
+    else:
+        from app.web import main as run_web_app
+
+        run_web_app()

@@ -1,18 +1,19 @@
-from app.llms import get_llms
-
-def generate_answer(llms,query,documents):
+def generate_answer(llms, query, documents):
 
     context = "\n\n".join(
-        [doc.page_content for doc in documents]
+        f"Passage {index}:\n{document.page_content}"
+        for index, document in enumerate(documents, start=1)
     )
 
     prompt = f"""
-     You are a helpful company policy assistant.
+    You are a helpful company policy assistant.
 
-    Answer the question using ONLY the context below.
+    Answer the question using only the supplied context. Synthesize information
+    from all relevant passages instead of returning a single passage verbatim.
+    If the question has multiple parts, answer each part. Do not invent details.
 
-    If the answer is not available in the context,
-    say "Answer not found in company policy."
+    If the answer is not available in the context, say
+    "Answer not found in company policy."
 
     Context:
     {context}
@@ -21,7 +22,6 @@ def generate_answer(llms,query,documents):
     {query}
 
     Answer:
-    
     """
 
     for model_name, llm in llms:
@@ -30,9 +30,9 @@ def generate_answer(llms,query,documents):
             response = llm.invoke(prompt)
             print(f"Successfully answered using: {model_name}")
             return response.content
-        
-        except Exception as e:
-            error_message = str(e).lower()
+
+        except Exception as error:
+            error_message = str(error).lower()
             temporary_errors = [
                 "503",
                 "unavailable",
@@ -43,12 +43,11 @@ def generate_answer(llms,query,documents):
             ]
 
             if any(error in error_message for error in temporary_errors):
-                print(f"Model {model_name} failed: {e}")
+                print(f"Model {model_name} failed: {error}")
                 print("Trying next fallback model........")
 
                 continue
 
             raise
-        raise RuntimeError(
-            "All Gemini models failed. Please try again later."
-        )
+
+    raise RuntimeError("All Gemini models failed. Please try again later.")

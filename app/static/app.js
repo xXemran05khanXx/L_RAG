@@ -150,7 +150,7 @@ fetch("/api/status")
   .then((response) => {
     if (!response.ok) throw new Error("Not connected");
     connectionStatus.classList.remove("offline");
-    connectionStatus.title = "Connected to the RAG server";
+    connectionStatus.title = "Connected to the RAG application";
   })
   .catch(() => {
     connectionStatus.classList.add("offline");

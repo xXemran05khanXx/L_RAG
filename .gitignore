@@ -3,3 +3,5 @@ __pycache__
 company_policy.txt
 app.log
 rag_execution_history.csv
+.venv
+venv

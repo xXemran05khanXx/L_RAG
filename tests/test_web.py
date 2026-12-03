@@ -2,8 +2,10 @@ import json
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
+from types import SimpleNamespace
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from unittest.mock import Mock, patch
 
 import app.web as web
 
@@ -38,6 +40,40 @@ class ExtractQuestionTests(unittest.TestCase):
         body = ('{"question":"' + ("x" * 4001) + '"}').encode()
         with self.assertRaisesRegex(ValueError, "4000"):
             extract_question(body)
+
+
+class RagAssistantIntegrationTests(unittest.TestCase):
+    def test_answer_uses_retriever_and_generation_pipeline(self):
+        question = "When was the policy reviewed?"
+        document = SimpleNamespace(
+            metadata={"source": "/workspace/data/company_policy.txt"},
+            page_content="The policy was reviewed in November.",
+        )
+        retrieve = Mock(return_value=[document])
+        generate = Mock(return_value="It was reviewed in November.")
+        fake_retriever = SimpleNamespace(retriver_documents=retrieve)
+        fake_rag_chain = SimpleNamespace(generate_answer=generate)
+        assistant = web.RagAssistant()
+
+        with (
+            patch.object(assistant, "_get_pipeline", return_value=("index", ["llm"])),
+            patch.dict(
+                "sys.modules",
+                {
+                    "app.retriever": fake_retriever,
+                    "app.rag_chain": fake_rag_chain,
+                },
+            ),
+        ):
+            result = assistant.answer(question)
+
+        retrieve.assert_called_once_with("index", question)
+        generate.assert_called_once_with(["llm"], question, [document])
+        self.assertEqual(result["answer"], "It was reviewed in November.")
+        self.assertEqual(result["sources"][0]["name"], "company_policy.txt")
+        self.assertEqual(
+            result["sources"][0]["excerpt"], "The policy was reviewed in November."
+        )
 
 
 class ChatRouteTests(unittest.TestCase):
