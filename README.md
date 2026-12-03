@@ -6,6 +6,7 @@ This application loads company policy documents, splits them into smaller chunks
 
 ## Features
 
+- Modern browser-based chat interface
 - Document loading from text files
 - Text splitting and chunking
 - Google Gemini embeddings
@@ -26,6 +27,32 @@ This application loads company policy documents, splits them into smaller chunks
 | FAISS | Vector database |
 | python-dotenv | Environment variables |
 
+## Run the web app
+
+Install the dependencies and provide a Google AI API key:
+
+```bash
+pip install -r requirements.txt
+```
+
+Add your key to `.env`:
+
+```text
+GOOGLE_API_KEY=your-google-ai-api-key
+```
+
+Start the app from the repository root:
+
+```bash
+python -m app.web
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The knowledge base is
+prepared the first time you send a question. Set `PORT` to use a different
+local port. The existing terminal workflow remains available with
+`python -m app.main`. Questions and retrieved policy passages are sent to
+Google Gemini to generate answers.
+
 
 ## Project Structure
 
@@ -35,10 +62,15 @@ L_RAG/
 ├── app/
 │   ├── __init__.py
 │   ├── main.py
+│   ├── web.py
+│   ├── static/
+│   │   ├── index.html
+│   │   ├── styles.css
+│   │   └── app.js
 │   ├── document_loader.py
 │   ├── vector_store.py
 │   ├── retriever.py
-│   ├── llm.py
+│   ├── llms.py
 │   ├── rag_chain.py
 │   └── performance_tracker.py
 │

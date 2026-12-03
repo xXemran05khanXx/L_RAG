@@ -1,6 +1,8 @@
+
 from dotenv import load_dotenv
 load_dotenv()
 
+from app.logger import logger
 from app.document_loader import load_and_split_docs
 from app.vector_store import create_vector_store
 from app.retriever import retriver_documents
@@ -12,53 +14,76 @@ def main():
 
     tracker = PerformanceTracker()
 
-    print("\n========== RAG APPLICATION ==========")
+    logger.info("========== RAG APPLICATION STARTED ==========")
 
- # Step 1: Document Loading
-    tracker.start("Document Loading")
+    try:
+        print("\n========== RAG APPLICATION ==========")
 
-    chunks = load_and_split_docs("data/company_policy.txt")
+        # Step 1: Document Loading
+        logger.info("Document loading started")
+        tracker.start("Document Loading")
 
-    tracker.end()
-    print(f"Total chunks: {len(chunks)}")
+        chunks = load_and_split_docs("data/company_policy.txt")
 
-    # Step 2: Vector Store Creation
-    tracker.start("Vector Store Creation")
+        tracker.end()
 
-    vector_store, embeddings = create_vector_store(chunks)
+        logger.info("Document loading completed. Total chunks: %s", len(chunks))
+        print(f"Total chunks: {len(chunks)}")
 
-    tracker.end()
+        # Step 2: Vector Store Creation
+        logger.info("Vector store creation started")
+        tracker.start("Vector Store Creation")
 
-    # Step 3: Load Gemini
-    tracker.start("Gemini Initialization")
+        vector_store, embeddings = create_vector_store(chunks)
 
-    llms = get_llms()
+        tracker.end()
 
-    tracker.end()
+        logger.info("Vector store created successfully")
 
-    # Step 4: Similarity Search
-    query = "REVIEW DATE?"
+        # Step 3: Gemini Initialization
+        logger.info("Gemini initialization started")
+        tracker.start("Gemini Initialization")
 
-    tracker.start("Similarity Search")
+        llms = get_llms()
 
-    result = retriver_documents(vector_store, query)
+        tracker.end()
 
-    tracker.end()
-    print(f"Retrieved documents: {len(result)}")
+        logger.info("Gemini models initialized successfully")
 
-    # Step 5: Generate Answer
-    tracker.start("Gemini Answer Generation")
+        # Step 4: Similarity Search
+        query = "REVIEW DATE?"
 
-    answer = generate_answer(llms, query, result)
+        logger.info("Similarity search started. Query: %s", query)
+        tracker.start("Similarity Search")
 
-    tracker.end()
+        result = retriver_documents(vector_store, query)
 
-    print("\n========== FINAL ANSWER ==========")
-    print(answer)
+        tracker.end()
 
-    # Step 6: Performance Report
-    tracker.report()
+        logger.info("Similarity search completed. Retrieved documents: %s", len(result))
+        print(f"Retrieved documents: {len(result)}")
 
+        # Step 5: Generate Answer
+        logger.info("Gemini answer generation started")
+        tracker.start("Gemini Answer Generation")
+
+        answer = generate_answer(llms, query, result)
+
+        tracker.end()
+
+        logger.info("Gemini answer generated successfully")
+
+        print("\n========== FINAL ANSWER ==========")
+        print(answer)
+
+        # Step 6: Performance Report
+        tracker.report()
+
+        logger.info("========== RAG APPLICATION COMPLETED ==========")
+
+    except Exception:
+        logger.exception("RAG application failed")
+        raise
 
 if __name__ == "__main__":
     main()
